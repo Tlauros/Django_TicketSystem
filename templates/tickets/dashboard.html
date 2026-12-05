@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Ticket Dashboard | Support Desk{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">YOUR WORKSPACE</p>
+    <h1>Ticket dashboard</h1>
+    <h5 class="mb-0 fw-bold">
+      {% if user.is_admin %}
+        همه تیکت‌های کاربران (پنل پشتیبانی)
+      {% else %}
+        تیکت‌های من
+      {% endif %}
+    </h5>
+    <p class="page-subtitle">
+      Track requests and keep every conversation moving.
+    </p>
+  </div>
+  <a href="{% url 'tickets:ticket_create' %}" class="btn btn-primary btn-lg"
+    >Create a ticket <span aria-hidden="true">+</span></a
+  >
+</section>
+
+<section class="row g-4 mb-4" aria-label="Ticket overview">
+  <div class="col-md-4">
+    <div class="card stat-card stat-open h-100">
+      <div class="stat-icon" aria-hidden="true">O</div>
+      <div>
+        <p class="stat-label">Open tickets</p>
+        <h2 class="stat-value">{{ open_tickets }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card stat-progress h-100">
+      <div class="stat-icon" aria-hidden="true">P</div>
+      <div>
+        <p class="stat-label">In progress</p>
+        <h2 class="stat-value">{{ in_progress_tickets }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card stat-closed h-100">
+      <div class="stat-icon" aria-hidden="true">C</div>
+      <div>
+        <p class="stat-label">Closed tickets</p>
+        <h2 class="stat-value">{{ closed_tickets }}</h2>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card ticket-list-card">
+  <div class="card-header ticket-list-header">
+    <div>
+      <p class="eyebrow mb-1">INBOX</p>
+      <h2 class="section-title">All tickets</h2>
+    </div>
+    <span class="ticket-count">{{ tickets|length }} total</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table ticket-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Ticket</th>
+          <th scope="col">Subject</th>
+          <th scope="col">Customer</th>
+          <th scope="col">Priority</th>
+          <th scope="col">Status</th>
+          <th scope="col">Last updated</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in tickets %}
+        <tr>
+          <td><span class="ticket-id">#{{ ticket.id }}</span></td>
+          <td class="subject-cell">{{ ticket.title }}</td>
+          <td>{{ ticket.customer.username }}</td>
+          <td>
+            {% if ticket.priority == 'high' %}
+            <span class="badge priority-high">High</span>
+            {% elif ticket.priority == 'medium' %}
+            <span class="badge priority-medium">Medium</span>
+            {% elif ticket.priority == 'urgent' %}
+            <span class="badge priority-urgent">Urgent</span>
+            {% else %}
+            <span class="badge priority-low">Low</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if ticket.status == 'open' %}
+            <span class="badge status-open">Open</span>
+            {% elif ticket.status == 'in_progress' %}
+            <span class="badge status-progress">In progress</span>
+            {% else %}
+            <span class="badge status-closed">Closed</span>
+            {% endif %}
+          </td>
+          <td class="date-cell">{{ ticket.updated_at|date:"M d, Y H:i" }}</td>
+          <td>
+            <a
+              href="{% url 'tickets:ticket_detail' ticket.pk %}"
+              class="btn btn-sm btn-outline-secondary"
+              >View</a
+            >
+          </td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row">
+          <td colspan="7">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">?</span>
+              <strong>No tickets yet</strong>
+              <span>Create a ticket and it will appear here.</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

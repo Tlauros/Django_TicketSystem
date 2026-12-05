@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Ticket #{{ ticket.id }} | Support Desk{% endblock %}
+
+{% block content %}
+<section class="page-heading ticket-detail-heading">
+    <div>
+        <p class="eyebrow">TICKET #{{ ticket.id }}</p>
+        <h1>{{ ticket.title }}</h1>
+        <div class="detail-badges">
+            <span class="badge {% if ticket.status == 'open' %}status-open{% elif ticket.status == 'in_progress' %}status-progress{% else %}status-closed{% endif %}">{{ ticket.get_status_display }}</span>
+            <span class="badge {% if ticket.priority == 'high' %}priority-high{% elif ticket.priority == 'urgent' %}priority-urgent{% elif ticket.priority == 'medium' %}priority-medium{% else %}priority-low{% endif %}">{{ ticket.get_priority_display }}</span>
+        </div>
+    </div>
+    <a href="{% url 'tickets:dashboard' %}" class="btn btn-outline-secondary">Back to dashboard</a>
+</section>
+
+<section class="conversation-card mb-4" aria-label="Ticket conversation">
+    <div class="conversation-header">
+        <div>
+            <p class="eyebrow mb-1">CONVERSATION</p>
+            <h2 class="section-title">Messages</h2>
+        </div>
+        <span class="text-muted small">Ticket #{{ ticket.id }}</span>
+    </div>
+    <div class="chat-box">
+    {% for msg in messages %}
+        <div class="message-bubble {% if msg.sender.is_admin %}message-support{% else %}message-customer{% endif %}">
+            <div class="message-author">
+                {{ msg.sender.username }}
+                {% if msg.sender.is_admin %}<span>Support</span>{% else %}<span>Customer</span>{% endif %}
+            </div>
+            <div>{{ msg.bodyText|linebreaksbr }}</div>
+            <div class="message-meta">{{ msg.created_at|date:"M d, Y H:i" }}</div>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <strong>No messages yet</strong>
+            <span>Your conversation will appear here.</span>
+        </div>
+    {% endfor %}
+    </div>
+</section>
+
+{% if ticket.status != 'closed' %}
+  <form method="post" class="reply-form">
+    {% csrf_token %}
+    
+    <div class="form-group">
+      <label for="{{ form.bodyText.id_for_label }}">Your Reply</label>
+      {{ form.bodyText }}
+      {{ form.bodyText.errors }}
+    </div>
+
+    <br>
+    <button type="submit" class="btn btn-primary">Send Reply</button>
+  </form>
+{% else %}
+  <p class="alert alert-secondary">This ticket is closed. New replies are disabled.</p>
+{% endif %}
+{% endblock %}  
